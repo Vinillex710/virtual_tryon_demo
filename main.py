@@ -17,6 +17,7 @@ detector = vision.PoseLandmarker.create_from_options(options)
 shirt = cv2.imread("shirts/tshirt.png", cv2.IMREAD_UNCHANGED)
 
 cap = cv2.VideoCapture(0)
+prev_tick = cv2.getTickCount()
 
 
 class EMAFilter:
@@ -295,6 +296,15 @@ while True:
 
             frame = warp_shirt_to_body(frame, resized_shirt, src_pts, dst_pts)
 
+    
+
+    # --- Inside the while loop, right before cv2.imshow ---
+    cur_tick = cv2.getTickCount()
+    fps = cv2.getTickFrequency() / (cur_tick - prev_tick)
+    prev_tick = cur_tick
+    cv2.putText(frame, f"{fps:.1f}", (10, 25),
+            cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 255, 0), 1, cv2.LINE_AA)
+    
     cv2.imshow("Virtual Try-On", frame)
     if cv2.waitKey(1) & 0xFF == ord('q'):
         break
